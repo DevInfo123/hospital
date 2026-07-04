@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  fastapi:
+    build: .
+    image: must_backend:v1
+    container_name: must-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    volumes:
+      - ./migrations:/app/migrations
+      - /home/backup:/home/backup
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - must_network
+
+  mysql:
+    image: mysql:8
+    container_name: must-backend-mysql
+    environment:
+      # DB_USER=root is the common local-dev case; MYSQL_ROOT_PASSWORD covers
+      # it (the mysql image rejects MYSQL_USER=root as a separate account).
+      # Set DB_PASSWORD to something non-empty for anything beyond local dev.
+      - MYSQL_ALLOW_EMPTY_PASSWORD=yes
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME}
+    ports:
+      - "3306:3306"
+    volumes:
+      - must_mysql_data:/var/lib/mysql
+    networks:
+      - must_network
+
+  redis:
+    image: redis:7
+    container_name: must-backend-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - must_network
+
+# LDAP is not containerized here (as in the original services) - point
+# LDAP_SERVER at an existing/external LDAP instance via .env.
+
+volumes:
+  must_mysql_data:
+
+networks:
+  must_network:
+    driver: bridge

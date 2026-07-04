@@ -1,0 +1,10 @@
+from src.models.patient_visiting_referrals import PatientVisitingReferralModel
+from src.modules import ModuleBase
+from src.modules.patient_visiting_referrals.input import PatientVisitingReferralInput
+
+
+class PatientVisitingReferralService(ModuleBase[PatientVisitingReferralModel, PatientVisitingReferralInput, PatientVisitingReferralInput]):
+    pass
+
+
+PatientVisitingReferralBase = PatientVisitingReferralService(PatientVisitingReferralModel)
